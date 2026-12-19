@@ -1,78 +1,417 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>شهرهای دیدنی جهان</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سفر جهانی | معرفی شهرها</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #6c5ce7;
+    --primary-light: #a29bfe;
+    --accent: #fd79a8;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #222;
+    --muted: #888;
+    --radius: 14px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(108,92,231,0.10), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(253,121,168,0.10), transparent 40%);
+    animation: bgFloat 16s ease-in-out infinite alternate;
+    z-index: -1;
+    pointer-events: none;
+  }
+  @keyframes bgFloat {
+    0%   { transform: scale(1) translate(0,0); }
+    50%  { transform: scale(1.08) translate(-15px, 10px); }
+    100% { transform: scale(1.04) translate(10px, -12px); }
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #eee;
+    animation: fadeInDown 0.8s ease both;
+  }
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  header h1 {
+    font-size: 1.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  header p { color: var(--muted); font-size: 0.95rem; }
+
+  .cities {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    display: grid;
+    gap: 1.8rem;
+  }
+
+  .city-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  .city-card:nth-child(1) { animation-delay: 0.15s; }
+  .city-card:nth-child(2) { animation-delay: 0.30s; }
+  .city-card:nth-child(3) { animation-delay: 0.45s; }
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .city-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 36px rgba(108,92,231,0.18);
+  }
+
+  .city-card .img-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  .city-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease, filter 0.6s ease;
+  }
+  .city-card:hover img {
+    transform: scale(1.1);
+    filter: brightness(1.08) saturate(1.15);
+  }
+  .img-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.8s ease;
+    pointer-events: none;
+  }
+  .city-card:hover .img-wrap::after { transform: translateX(100%); }
+
+  .city-card .info { padding: 1rem 1.2rem 1.2rem; }
+  .city-card h3 { font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .city-card p { font-size: 0.88rem; color: #666; }
+
+  .comments {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed rgba(108,92,231,0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .comments:empty { display: none; }
+  .comment {
+    background: rgba(108,92,231,0.08);
+    border-right: 3px solid var(--primary-light);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.6;
+    word-break: break-word;
+    animation: commentIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes commentIn {
+    from { opacity: 0; transform: translateX(18px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  .comment .meta {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .contact {
+    max-width: 500px;
+    margin: 3rem auto 4rem;
+    padding: 2rem 1.5rem;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: fadeInUp 0.9s 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .contact::before {
+    content: "";
+    position: absolute;
+    top: -60%; left: -60%;
+    width: 220%; height: 220%;
+    background: conic-gradient(from 0deg, transparent, rgba(108,92,231,0.10), transparent 30%);
+    animation: rotateGlow 10s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes rotateGlow { to { transform: rotate(360deg); } }
+  .contact > * { position: relative; z-index: 1; }
+
+  .contact h2 { font-size: 1.2rem; margin-bottom: 1.2rem; text-align: center; }
+
+  .contact input,
+  .contact textarea,
+  .contact select {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 0.9rem;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #fafafa;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+  }
+  .contact input:focus,
+  .contact textarea:focus,
+  .contact select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(108,92,231,0.15);
+    transform: translateY(-1px);
+  }
+  .contact textarea { min-height: 100px; resize: vertical; }
+
+  .contact button {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    background-size: 200% auto;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-position 0.5s ease, transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 6px 18px rgba(108,92,231,0.35);
+  }
+  .contact button:hover {
+    background-position: right center;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(253,121,168,0.4);
+  }
+  .contact button:active { transform: translateY(0) scale(0.98); }
+
+  #status {
+    text-align: center;
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
+    min-height: 1.5rem;
+    transition: opacity 0.3s;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.45s ease;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>🌍 شهرهای دیدنی جهان</h1>
-    <p>سفری مجازی به قلب زیباترین شهرهای دنیا</p>
-  </header>
-
-  <section>
-    <h2>شهرهای منتخب</h2>
-    
-    <div>
-      <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400" alt="پاریس" width="300">
-      <h3>پاریس</h3>
-      <p>فرانسه - شهر عشق و هنر</p>
-    </div>
-
-    <div>
-      <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400" alt="توکیو" width="300">
-      <h3>توکیو</h3>
-      <p>ژاپن - ترکیب سنت و فناوری</p>
-    </div>
-
-    <div>
-      <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=400" alt="استانبول" width="300">
-      <h3>استانبول</h3>
-      <p>ترکیه - پل میان دو قاره</p>
-    </div>
-
-    <div>
-      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400" alt="دبی" width="300">
-      <h3>دبی</h3>
-      <p>امارات - شهر آسمان‌خراش‌ها</p>
-    </div>
-
-    <div>
-      <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400" alt="رم" width="300">
-      <h3>رم</h3>
-      <p>ایتالیا - شهر ابدی و تاریخ</p>
-    </div>
-
-    <div>
-      <img src="https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=400" alt="ریو دو ژانیرو" width="300">
-      <h3>ریو دو ژانیرو</h3>
-      <p>برزیل - شهر کارناوال و سواحل</p>
-    </div>
-  </section>
-
-  <section>
-    <h2>ثبت علاقه‌مندی</h2>
-    <form>
-      <input type="text" placeholder="نام شما" required><br><br>
-      <input type="tel" placeholder="شماره تماس" required><br><br>
-      <select required>
-        <option value="">انتخاب شهر...</option>
-        <option value="پاریس">پاریس</option>
-        <option value="توکیو">توکیو</option>
-        <option value="استانبول">استانبول</option>
-        <option value="دبی">دبی</option>
-        <option value="رم">رم</option>
-        <option value="ریو دو ژانیرو">ریو دو ژانیرو</option>
-      </select><br><br>
-      <button type="submit">ارسال</button>
-    </form>
-  </section>
-
-  <footer>
-    <p>ساخته شده برای پروژه کلاسی</p>
-  </footer>
+<header>
+  <h1>🌍 سفر جهانی</h1>
+  <p>معرفی زیباترین شهرهای جهان</p>
+</header>
+btn.disabled = false;
+      btn.textContent = 'ارسال نظر';
+    }, 500);
+  });
+</script>
 
 </body>
-      </html>
+</html>
+<section class="cities">
+  <div class="city-card" data-city="1">
+    <div class="img-wrap">
+      <img src="https://picsum.photos/id/1015/700/400" alt="پاریس">
+    </div>
+    <div class="info">
+      <h3>پاریس، فرانسه</h3>
+      <p>شهر عشق و هنر، برج ایفل و موزه‌های بی‌شمار.</p>
+      <div class="comments" data-comments="1"></div>
+    </div>
+  </div>
+
+  <div class="city-card" data-city="2">
+    <div class="img-wrap">
+      <img src="https://picsum.photos/id/1018/700/400" alt="کیوتو">
+    </div>
+    <div class="info">
+      <h3>کیوتو، ژاپن</h3>
+      <p>معابد باستانی، باغ‌های آرام و فرهنگ سنتی.</p>
+      <div class="comments" data-comments="2"></div>
+    </div>
+  </div>
+
+  <div class="city-card" data-city="3">
+    <div class="img-wrap">
+      <img src="https://picsum.photos/id/1019/700/400" alt="استانبول">
+    </div>
+    <div class="info">
+      <h3>استانبول، ترکیه</h3>
+      <p>پل میان شرق و غرب، مساجد و بازارهای تاریخی.</p>
+      <div class="comments" data-comments="3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>📬 ثبت نظر</h2>
+  <form id="contactForm">
+    <select id="citySelect" required>
+      <option value="" disabled selected>— انتخاب شهر برای نظر —</option>
+      <option value="1">پاریس، فرانسه</option>
+      <option value="2">کیوتو، ژاپن</option>
+      <option value="3">استانبول، ترکیه</option>
+    </select>
+    <input type="text" id="name" placeholder="نام شما" required>
+    <textarea id="message" placeholder="نظر خود را بنویسید..." required></textarea>
+    <button type="submit" id="submitBtn">ارسال نظر</button>
+    <div id="status"></div>
+  </form>
+</section>
+
+<div class="toast" id="toast">نظر شما ثبت شد ✅</div>
+
+<script>
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('status');
+  const btn = document.getElementById('submitBtn');
+  const toast = document.getElementById('toast');
+  const citySelect = document.getElementById('citySelect');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function createCommentEl(name, text) {
+    const el = document.createElement('div');
+    el.className = 'comment';
+
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    meta.textContent = ${name} • ${time};
+
+    const body = document.createElement('span');
+    body.textContent = text;
+
+    el.appendChild(meta);
+    el.appendChild(body);
+    return el;
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const cityId = citySelect.value;
+    const name = document.getElementById('name').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    if (!cityId) { showToast('لطفاً یک شهر انتخاب کنید ⚠️'); citySelect.focus(); return; }
+    if (!name)   { showToast('لطفاً نام خود را وارد کنید ⚠️'); document.getElementById('name').focus(); return; }
+    if (!message){ showToast('لطفاً نظر خود را بنویسید ⚠️'); document.getElementById('message').focus(); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'در حال ثبت...';
+    status.textContent = '';
+
+    setTimeout(() => {
+      const container = document.querySelector(.comments[data-comments="${cityId}"]);
+      if (container) {
+        const commentEl = createCommentEl(name, message);
+        container.appendChild(commentEl);
+
+        const card = container.closest('.city-card');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.transition = 'box-shadow 0.4s ease';
+          card.style.boxShadow = '0 0 0 3px var(--accent), 0 14px 36px rgba(253,121,168,0.45)';
+          setTimeout(() => { card.style.boxShadow = ''; }, 1200);
+        }
+      }
+
+      status.textContent = '✅ نظر شما ثبت شد';
+      status.style.color = '#2a7';
+      showToast('نظر شما ثبت شد ✅');
+      form.reset();
+      btn.disabled = false;
+      btn.textContent = 'ارسال نظر';
+    }, 500);
+  });
+</script>
+</body>
+</html>
